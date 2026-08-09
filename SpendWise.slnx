@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../SpendWise.Application/SpendWise.Application.csproj" />
+  <Project Path="../SpendWise.Domain/SpendWise.Domain.csproj" />
+  <Project Path="../SpendWise.Infrastructure/SpendWise.Infrastructure.csproj" />
+  <Project Path="SpendWise.API.csproj" />
+</Solution>
