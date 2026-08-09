@@ -63,7 +63,7 @@ public class AuthController : ControllerBase
     }
 }
 
-public class RegisterRequest
+public class RegisterRequest    
 {
     public string Name { get; set; } = string.Empty;
 

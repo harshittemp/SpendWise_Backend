@@ -126,7 +126,7 @@ public class AuthService
             issuer: issuer,
             audience: audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddHours(2),
+             expires: DateTime.UtcNow.AddDays(30),
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler()

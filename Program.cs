@@ -19,10 +19,13 @@ builder.Services.AddDbContext<SpendWiseDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
 
-// Authentication service - REMOVE duplicate
 builder.Services.AddScoped<AuthService>();
-// builder.Services.AddScoped<AuthService>(); // REMOVE THIS DUPLICATE
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<BudgetService>();
+builder.Services.AddScoped<DashboardService>();
+
 
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 

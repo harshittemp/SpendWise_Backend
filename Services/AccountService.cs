@@ -2,72 +2,86 @@
 using SpendWise.Domain.Entities;
 using SpendWise.Infrastructure.Data;
 
-namespace SpendWise.API.Services;
-
-public class AccountService
+namespace SpendWise.API.Services
 {
-    private readonly SpendWiseDbContext _context;
-
-    public AccountService(SpendWiseDbContext context)
+    public class AccountService
     {
-        _context = context;
-    }
+        private readonly SpendWiseDbContext _context;
 
-    public async Task<List<Account>> GetAccountsAsync(int userId)
-    {
-        return await _context.Accounts
-            .Where(x => x.UserId == userId)
-            .OrderBy(x => x.Name)
-            .ToListAsync();
-    }
-
-    public async Task<Account?> GetAccountAsync(
-        int userId,
-        int accountId)
-    {
-        return await _context.Accounts
-            .FirstOrDefaultAsync(x =>
-                x.Id == accountId &&
-                x.UserId == userId);
-    }
-
-    public async Task<Account> CreateAccountAsync(
-        int userId,
-        string name,
-        string currency,
-        decimal initialBalance)
-    {
-        var account = new Account
+        public AccountService(SpendWiseDbContext context)
         {
-            UserId = userId,
-            Name = name,
-            Currency = currency,
-            Balance = initialBalance,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        _context.Accounts.Add(account);
-
-        await _context.SaveChangesAsync();
-
-        return account;
-    }
-
-    public async Task<bool> DeleteAccountAsync(
-        int userId,
-        int accountId)
-    {
-        var account = await GetAccountAsync(userId, accountId);
-
-        if (account == null)
-        {
-            return false;
+            _context = context;
         }
 
-        _context.Accounts.Remove(account);
+        public async Task<List<Account>> GetAccountsAsync(int userId)
+        {
+            return await _context.Accounts
+                .Where(a => a.UserId == userId)
+                .OrderBy(a => a.Name)
+                .ToListAsync();
+        }
 
-        await _context.SaveChangesAsync();
+        public async Task<Account?> GetAccountAsync(int userId, int accountId)
+        {
+            return await _context.Accounts
+                .FirstOrDefaultAsync(a => a.Id == accountId && a.UserId == userId);
+        }
 
-        return true;
+        public async Task<Account> CreateAccountAsync(int userId, string name, string currency, decimal initialBalance)
+        {
+            var account = new Account
+            {
+                Name = name,
+                Currency = currency,
+                Balance = initialBalance,
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Accounts.Add(account);
+            await _context.SaveChangesAsync();
+
+            return account;
+        }
+
+        public async Task<bool> DeleteAccountAsync(int userId, int accountId)
+        {
+            var account = await GetAccountAsync(userId, accountId);
+
+            if (account == null)
+            {
+                return false;
+            }
+
+            // Check if account has transactions
+            var hasTransactions = await _context.Transactions
+                .AnyAsync(t => t.AccountId == accountId);
+
+            if (hasTransactions)
+            {
+                throw new InvalidOperationException("Cannot delete account with existing transactions.");
+            }
+
+            _context.Accounts.Remove(account);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<Account> UpdateAccountBalanceAsync(int accountId, decimal amount)
+        {
+            var account = await _context.Accounts
+                .FirstOrDefaultAsync(a => a.Id == accountId);
+
+            if (account == null)
+            {
+                throw new Exception("Account not found.");
+            }
+
+            account.Balance += amount;
+            await _context.SaveChangesAsync();
+
+            return account;
+        }
     }
 }
